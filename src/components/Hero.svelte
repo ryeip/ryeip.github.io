@@ -22,6 +22,7 @@
     '/images/thumbs/homepage/youngcancer_intro.png',
     '/images/thumbs/homepage/flocktraffic.png',
     '/images/thumbs/homepage/datacenters26_intro.png',
+    '/images/thumbs/homepage/mamdani1.png'
   ];
   const navLinks = [
     { label: 'work', page: 'projects' },
