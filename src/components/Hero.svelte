@@ -1,6 +1,5 @@
 <script>
   import { onMount, createEventDispatcher } from 'svelte';
-  import { fade } from 'svelte/transition';
   import nameLogo from '../lib/svg/namelogo_outline.svg';
   import foursquareIcon from '../lib/svg/foursquare.svg?raw';
 
@@ -43,12 +42,17 @@
   const rwTime = 2.2; // seconds each word owns (includes its gap)
   const totalTime = rwTime * rolllist.length;
 
-  let nameEl;
-  let rollerWidth = null;
   let slides = [];
   let currentIndex = 0;
-  let autoplayId;
   const slideDuration = 5000;
+  const slideOffsets = [-2, -1, 0, 1, 2];
+
+  $: visibleSlides = slides.length
+    ? slideOffsets.map(offset => ({
+        image: slides[(currentIndex + offset + slides.length) % slides.length],
+        offset
+      }))
+    : [];
 
   function shuffle(array) {
     const copy = [...array];
@@ -59,79 +63,47 @@
     return copy;
   }
 
-  function goTo(index) {
-    if (!slides.length) return;
-    currentIndex = (index + slides.length) % slides.length;
-  }
-
-  function nextSlide(manual = false) {
-    goTo(currentIndex + 1);
-    if (manual) restartAutoplay();
-  }
-
-  function prevSlide(manual = false) {
-    goTo(currentIndex - 1);
-    if (manual) restartAutoplay();
-  }
-
-  function startAutoplay() {
-    clearAutoplay();
-    if (slides.length < 2) return;
-    autoplayId = setInterval(() => nextSlide(false), slideDuration);
-  }
-
-  function restartAutoplay() {
-    startAutoplay();
-  }
-
-  function clearAutoplay() {
-    if (autoplayId) {
-      clearInterval(autoplayId);
-      autoplayId = null;
-    }
-  }
-
   onMount(() => {
     slides = shuffle(baseImages);
-    startAutoplay();
+    const autoplayId = setInterval(() => {
+      currentIndex = (currentIndex + 1) % slides.length;
+    }, slideDuration);
 
-    if (!nameEl) return;
-    const ro = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (entry) {
-        rollerWidth = entry.contentRect.width;
-      }
-    });
-    ro.observe(nameEl);
-    return () => {
-      ro.disconnect();
-      clearAutoplay();
-    };
+    return () => clearInterval(autoplayId);
   });
 </script>
 
 <section class="hero">
+  <nav class="hero-nav">
+    {#each navLinks as link}
+      <button class="nav-link" on:click={() => navigate(link.page)}>
+        <span class="icon" aria-hidden="true">{@html foursquareIcon}</span>
+        <span class="label">{link.label}</span>
+      </button>
+    {/each}
+  </nav>
+
   <div class="hero-content">
     <div class="name-mark">
-      <img bind:this={nameEl} src={nameLogo} alt="Randy Yeip" loading="lazy" />
+      <img src={nameLogo} alt="Randy Yeip" loading="lazy" />
     </div>
+    <div class="hero-intro">
+      <slot name="intro" />
+      <p>Decades of leadership in visualizations, data, design and innovative storytelling.</p>
+    </div>
+  </div>
 
-    <div class="rollwords" aria-label="Editing, Data Visualization, Design, Writing, Data Analysis, Interactive Storytelling">
-      <span class="rw-only">Editing, Data Visualization, Design, Writing, Data Analysis, Interactive Storytelling</span>
-      <div
-        class="roller"
-        aria-hidden="true"
-        style={`width: ${rollerWidth ? `${rollerWidth}px` : '100%'}`}
-      >
-        {#each rolllist as rlword, index}
-          <span
-            class="rlword"
-            style={`animation-delay: ${index * rwTime}s; animation-duration: ${totalTime}s;`}
-          >
-            {rlword}
-          </span>
-        {/each}
-      </div>
+  <div class="rollwords">
+    <span class="rw-only">{rolllist.join(', ')}</span>
+    <div class="roller" aria-hidden="true">
+      {#each rolllist as rlword, index}
+        <span
+          class="rlword"
+          style={`animation-delay: ${index * rwTime}s; animation-duration: ${totalTime}s;`}
+        >
+          {rlword}
+        </span>
+      {/each}
     </div>
   </div>
 
@@ -143,27 +115,17 @@
         on:click|preventDefault={() => navigate('projects')}
         aria-label="View projects"
       >
-        {#key slides[currentIndex]}
+        {#each visibleSlides as { image, offset } (image)}
           <img
-            src={slides[currentIndex]}
+            src={image}
             alt=""
-            loading="lazy"
-            in:fade={{ duration: 250 }}
-            out:fade={{ duration: 250 }}
+            class:focused={offset === 0}
+            style:--offset={offset}
           />
-        {/key}
+        {/each}
       </a>
     {/if}
   </div>
-
-  <nav class="hero-nav">
-    {#each navLinks as link}
-      <button class="nav-link" on:click={() => navigate(link.page)}>
-        <span class="icon" aria-hidden="true">{@html foursquareIcon}</span>
-        <span class="label">{link.label}</span>
-      </button>
-    {/each}
-  </nav>
 </section>
 
 <style>
@@ -171,55 +133,60 @@
     background: #f8f8f8;
     margin: 0 2vw;
     display: grid;
-    grid-template-columns: minmax(320px, 1.05fr) minmax(280px, 0.95fr);
-    grid-template-rows: auto auto;
-    align-items: center;
-    gap: clamp(24px, 6vw, 28px);
+    grid-template-columns: minmax(320px, 0.9fr) minmax(280px, 1.1fr);
+    grid-template-areas:
+      "nav nav"
+      "content visual"
+      "roller visual";
+    align-items: start;
+    column-gap: clamp(16px, 2vw, 28px);
   }
 
   .hero-content {
+    grid-area: content;
+    width: min(520px, 100%);
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: clamp(24px, 4vw, 24px);
   }
 
-  .herovis {
-    display: flex;
-    justify-content: center;
+  .hero-intro {
+    min-height: 3em;
   }
 
-  .hero-nav {
-    grid-column: 1 / -1;
-    display: flex;
-    gap: 2rem;
-    margin-top: 12px;
+  .hero-intro p {
+    font-family: 'Miller Text', 'Georgia', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    line-height: 1.1;
+    color:#0a0a0a;
   }
 
   .name-mark img {
-    max-width: min(520px, 100%);
+    width: 100%;
     height: auto;
     display: block;
   }
 
   .rollwords {
+    grid-area: roller;
     position: relative;
-    height: auto;
-    display: flex;
-    align-items: center;
+    width: min(520px, 100%);
     overflow: hidden;
+    border-bottom: 1px solid #0a0a0a;
   }
 
   .roller {
     position: relative;
-    height: 16px;
-    width: 100%;
-    border-bottom: 1px solid #0a0a0a;
+    height: 32px;
   }
 
   .rlword {
     position: absolute;
     left: 0;
-    top: 0;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
     font-family: 'Poynter Gothic Text', 'Helvetica Neue', Arial, sans-serif;
     font-weight: 700;
     font-size: 1rem;
@@ -270,10 +237,11 @@
   }
 
   .hero-nav {
-    grid-column: 1 / -1;
+    grid-area: nav;
     display: flex;
     gap: 2rem;
     margin-top: 12px;
+    margin-bottom: clamp(16px, 2vw, 28px);
   }
 
   .nav-link {
@@ -323,59 +291,73 @@
   }
 
   .herovis {
+    grid-area: visual;
+    align-self: stretch;
     display: flex;
     justify-content: center;
-    margin: 30px 0;
   }
 
   .swiper {
+    --gap: clamp(4px, 0.7vw, 10px);
+    --slide-width: calc(50% - var(--gap));
     position: relative;
-    width: min(480px, 100%);
+    width: min(640px, 100%);
     overflow: hidden;
-    /* border: solid 1px #918f8f; */
     border-radius: 4px;
-    box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
     text-decoration: none;
-    cursor: pointer;
     display: block;
-    aspect-ratio: 1 / 1;
   }
 
   .swiper img {
     position: absolute;
-    inset: 0;
-    width: 100%;
+    box-sizing: border-box;
+    top: 0;
+    left: 50%;
+    width: var(--slide-width);
     height: 100%;
     object-fit: cover;
-    display: block;
+    transform: translateX(calc(-50% + var(--offset) * (100% + var(--gap))));
+    filter: grayscale(90%);
+    border: 1px solid #ffffff;
+    border-radius: 4px;
+    transition: transform 600ms ease-in-out, filter 600ms ease-in-out;
   }
 
-  /* Removed nav buttons; swiper is a single clickable link */
+  .swiper img.focused {
+    filter: grayscale(0%);
+    border: 2px solid #918f8f;
+  }
 
-  @media (max-width: 900px) {
+  @media (prefers-reduced-motion: reduce) {
+    .swiper img {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 760px) {
     .hero {
-      grid-template-columns: 1fr;
-      padding: 18px clamp(18px, 3vw, 28px);
-      display: block;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "nav"
+        "content"
+        "roller"
+        "visual";
+      padding-bottom: 28px;
     }
 
     .herovis {
-      order: -1;
-      margin-bottom: 60px;
+      margin-top: 16px;
     }
 
-    .herovis img {
-      width: min(420px, 100%);
+    .swiper::before {
+      content: '';
+      display: block;
+      width: var(--slide-width);
+      aspect-ratio: 4 / 5;
     }
   }
 
   @media (max-width: 540px) {
-    .rollwords,
-    .roller {
-      height: 22px;
-      margin-bottom: 2px;
-    }
-
     .rlword {
       font-size: 0.95rem;
     }

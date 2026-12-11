@@ -20,8 +20,11 @@
 <style>
   main {
     max-width: 1200px;
-    margin: 0 auto;
+    margin: 2rem auto;
     padding: 0px 20px;
-    min-height: calc(100vh - 200px);
+    min-height: calc(100vh - 250px);
+    align-content: center;
+    display: flex;
+    flex-direction: column;
   }
 </style>
