@@ -326,6 +326,7 @@
   .swiper img.focused {
     filter: grayscale(0%);
     border: 2px solid #918f8f;
+    filter:drop-shadow(2px 1px 3px #918f8f);
   }
 
   @media (prefers-reduced-motion: reduce) {
