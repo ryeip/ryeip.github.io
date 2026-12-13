@@ -202,6 +202,34 @@
     ],
     tags: ['data analysis', 'writing', 'data viz'],
     link: 'https://www.wsj.com/articles/trump-takes-to-twitter-like-clockwork-1516357800?st=mZzSwE&reflink=desktopwebshare_permalink'
+    },
+    {
+    id: 14,
+    title: 'Newsroom charting tool',
+
+    description: 'Using Datawrapper\'s API, I developed a web application with a simplified interface for newsroom staff to create basic charts quickly. The tool can accept a Google Sheets URL, a CSV file or copy-pasted data. The chart types offered are context aware, limiting options for non-time-series data. Line charts scale automatically based on the data range. The tool also used an OpenAI API to offer auto-generated alt text.',
+    publication: 'For Business Insider',
+    preview: '/images/thumbs/axis1.png',
+    images: [
+    '/images/thumbs/swipers/axis1.png',
+    '/images/thumbs/swipers/axis1.mp4',
+    '/images/thumbs/swipers/axis2.mp4'
+    ],
+    tags: ['interactive', 'design', 'data viz'],
+    },
+    {
+    id: 15,
+    title: 'No-code ai2html processing',
+
+    description: 'Business Insider\'s previous ai2html workflow still required opening VS Code to complete the processing of ai2html files. I developed a desktop application to provide a no-code solution. I modified the ai2html script to package a zip file of all the assets, including the Svelte file. The app checks AWS credentials and allows the user to build and preview the package. It then uploads the package to the designated S3 bucket and returns the embed code for publishing.',
+    publication: 'For Business Insider',
+    preview: '/images/thumbs/folio1.png',
+    images: [
+    '/images/thumbs/swipers/folio1.png',
+    '/images/thumbs/swipers/folio1.mp4',
+    '/images/thumbs/swipers/folio2.mp4'
+    ],
+    tags: ['interactive', 'design', 'data viz'],
     }
   ];
 
@@ -337,17 +365,19 @@
                     <span class="tag">{tag}</span>
                   {/each}
                 </div>
-                <a href={project.link} target="_blank" class="project-link">
-                  View live project
-                  <svg class="external-icon" viewBox="0 0 20 20" aria-hidden="true">
-                    <path
-                      d="M20 9.01h-2.42V4.12l-8.38 8.38-.08.08-.08-.08-1.55-1.55-.08-.08.08-.08L15.87 2.42h-4.88V0h9.01v9.01Z"
-                    />
-                    <path
-                      d="M2.42 5.71h5.49V3.29H0v16.7h16.7v-7.91h-2.41v5.49H2.42V5.71Z"
-                    />
-                  </svg>
-                </a>
+                {#if project.link}
+                  <a href={project.link} target="_blank" class="project-link">
+                    View live project
+                    <svg class="external-icon" viewBox="0 0 20 20" aria-hidden="true">
+                      <path
+                        d="M20 9.01h-2.42V4.12l-8.38 8.38-.08.08-.08-.08-1.55-1.55-.08-.08.08-.08L15.87 2.42h-4.88V0h9.01v9.01Z"
+                      />
+                      <path
+                        d="M2.42 5.71h5.49V3.29H0v16.7h16.7v-7.91h-2.41v5.49H2.42V5.71Z"
+                      />
+                    </svg>
+                  </a>
+                {/if}
               </div>
             {/if}
           </div>
